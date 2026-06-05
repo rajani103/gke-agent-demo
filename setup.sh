@@ -87,14 +87,15 @@ echo ">>> Step 6: Setting up Workload Identity..."
 # Create GCP service account
 gcloud iam service-accounts create $SA_NAME \
   --display-name="AI Agent Service Account" \
-  --project=$PROJECT_ID \
-  2>/dev/null || echo "  (service account already exists)"
+  --project=$PROJECT_ID || echo "  (service account already exists)"
+
+# Wait for SA to propagate
+sleep 5
 
 # Grant Vertex AI access
 gcloud projects add-iam-policy-binding $PROJECT_ID \
   --member="serviceAccount:${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com" \
   --role="roles/aiplatform.user" \
-  --condition=None \
   --quiet
 
 # Allow Kubernetes SA to impersonate GCP SA
